@@ -1193,30 +1193,44 @@ function showHome(scrollTarget = null) {
             <hr>
 
             <h2 id="about" style="text-align:center;">About</h2>
-            <img src="images/BackgroundPic/Molo_Church_view_(with_the_Plaza_Molo_fountain).jpg"; style="display: block; margin: 0 auto; width: 70%;">
-            <p>
-                <br>
-                Iloilo City was recognized as the first ‘UNESCO Creative City of Gastronomy’because of its long-standing gastronomic tradition rooted in culinary heritage, with active community programs, local economic support, and sustainability goals.
-                <br>
-                <br>Indigenous cultures, Spanish, and other cultural influences influenced Ilonggo cuisine. It is also known for comforting foods and slow-cooked staples like La Paz Batchoy, Pancit Molo, and KBL, alongside sour native broths like Kansi (a sour soup) and laswa fresh vegetable soup. 
-                It is also anchored by abundant coastal seafood, agricultural lands, and much more.
-                <br>
-                <br>This vibrant food culture lives on in different districts of Iloilo through public markets and preserves passed down through elders' heirloom recipes and generational teaching.
-                <br>
-                <br>Iloilo actively supports its food industry in the belief that it is instrumental for its urban development.
-                <br>
-                <br>Since 2021, the city has organized the "Timplada" event and festivals to showcase the creativity of its gastronomic sector and local cuisine. In the collaboration of micro-, small and medium-sized businesses in the gastronomy sector to showcase their products and meet potential investors.
-                <br>
-                <br>Iloilo is also working to safeguard its culinary heritage by participating in the production of a recipe book entitled "Flavours of Iloilo", which brings together contemporary and traditional recipes unique to the city.
-                <br>
-                <br>In addition, Gastronomy anchors local livelihood and tourism across more than 300 restaurants employing around 4,600 people, while complementing festivals like Dinagyang.
-                <br>
-                <br>Therefore, this initiative shows the well-deserved recognition of “UNESCO Creative City of Gastronomy” through the continuous appreciation and commitment of Ilonggos to its local cuisine and livelihood.
-            </p>
-            <p>
-                Explore each district to find embedded maps, photo galleries, and signature dishes
-                waiting to be discovered. Tap a district button above to begin.
-            </p>
+            <div class="about-content">
+                <div class="about-row about-row--image-right">
+                    <p>Iloilo City was recognized as the first ‘UNESCO Creative City of Gastronomy’ because of its long-standing gastronomic tradition rooted in culinary heritage, with active community programs, local economic support, and sustainability goals.</p>
+                    <img src="images/BackgroundPic/image 1.webp" alt="Molo Church and Plaza Molo fountain">
+                </div>
+                <div class="about-row about-row--image-left">
+                    <img src="images/BackgroundPic/image 2.png">
+                    <p>Indigenous cultures, Spanish, and other cultural influences influenced Ilonggo cuisine. It is also known for comforting foods and slow-cooked staples like La Paz Batchoy, Pancit Molo, and KBL, alongside sour native broths like Kansi and laswa fresh vegetable soup. It is also anchored by abundant coastal seafood, agricultural lands, and much more.</p>
+                </div>
+                <div class="about-row about-row--image-right">
+                    <p>This vibrant food culture lives on in different districts of Iloilo through public markets and preserves passed down through elders' heirloom recipes and generational teaching.</p>
+                    <img src="images/BackgroundPic/image 3.jpeg">
+                </div>
+                <div class="about-row about-row--image-left">
+                    <img src="images/BackgroundPic/image 4.jpeg">
+                    <p>Iloilo actively supports its food industry in the belief that it is instrumental for its urban development.</p>
+                </div>
+                <div class="about-row about-row--image-right">
+                    <p>Since 2021, the city has organized the "Timplada" event and festivals to showcase the creativity of its gastronomic sector and local cuisine. Micro-, small, and medium-sized businesses in the gastronomy sector use these events to showcase their products and meet potential investors.</p>
+                    <img src="images/BackgroundPic/image 5.jpeg">
+                </div>
+                <div class="about-row about-row--image-left">
+                    <img src="images/BackgroundPic/image 6.jpeg">
+                    <p>Iloilo is also working to safeguard its culinary heritage by participating in the production of a recipe book entitled "Flavours of Iloilo," which brings together contemporary and traditional recipes unique to the city.</p>
+                </div>
+                <div class="about-row about-row--image-right">
+                    <p>Gastronomy anchors local livelihood and tourism across more than 300 restaurants employing around 4,600 people, while complementing festivals like Dinagyang.</p>
+                    <img src="images/BackgroundPic/image 7.jpg" alt="Iloilo City Proper district">
+                </div>
+                <div class="about-row about-row--image-left">
+                    <img src="images/BackgroundPic/image 8.webp">
+                    <p>Therefore, this initiative shows the well-deserved recognition of “UNESCO Creative City of Gastronomy” through the continuous appreciation and commitment of Ilonggos to its local cuisine and livelihood.</p>
+                </div>
+                <div class="about-row about-row--image-right">
+                    <p>Explore each district to find embedded maps, photo galleries, and signature dishes waiting to be discovered. Tap a district button above to begin.</p>
+                    <img src="images/BackgroundPic/image 9.jpg">
+                </div>
+            </div>
 
             <section class="team-contact" id="contact" aria-labelledby="contact-heading">
                 <h2 id="contact-heading">Contact</h2>
