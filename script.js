@@ -256,16 +256,16 @@ const districts = [
                 as well as hearty bowls of arroz caldo and goto.`
             },
             {
-                image: "images/PhotoGallery/Molo/Casa[Molo].jpg",
+                image: "images/PhotoGallery/Molo/casa[Molo].jpeg",
                 title: "Casa De Daban",
-                link: "https://maps.app.goo.gl/fV6fwTm1T8j8pQLr7",
+                link: "https://www.facebook.com/casadedabanmolo/",
                 locationLink:"https://maps.app.goo.gl/GE6BT7o4exqBMQ5h8?g_st=ac",
                 description: `A casual restaurant serving Ilonggo-style grilled chicken, liempo, 
                 brick-oven pizza, and burgers. It offers a homey atmosphere and a combination 
                 of local and modern food.`
             },
             {
-                image: "images/PhotoGallery/Molo/Rella[Molo].jpg",
+                image: "images/PhotoGallery/Molo/rella[molo].jpeg",
                 title: "Rella's House of Lumpia",
                 link: "https://www.facebook.com/share/1FDiH1JhNn/",
                 locationLink:"https://maps.app.goo.gl/ShCgeqJmmVv418mu6?g_st=ac",
@@ -350,7 +350,7 @@ const districts = [
                 on classic favorites like burgers, sisig, and even ice cream.`
             },
             {
-                image: "images/PhotoGallery/VillaArevallo/tratto.png",
+                image: "images/PhotoGallery/VillaArevallo/Tratt[arevalo].jpeg",
                 title: "Trattoria D' Amore",
                 link: "https://www.facebook.com/share/1EFimUYLVW/",
                 locationLink:"https://maps.app.goo.gl/dU7mpzXkD23SF6DM8?g_st=ac",
@@ -359,7 +359,7 @@ const districts = [
                 enjoy flavorful meals, quality food, and a relaxing dining experience.`
             },
             {
-                image: "images/PhotoGallery/VillaArevallo/pabusog.png",
+                image: "images/PhotoGallery/VillaArevallo/Pabusog[arevalo].jpg",
                 title: "Pabusog - Eat all you can",
                 link: "https://www.facebook.com/share/1CNf6y2w5N/",
                 locationLink:"https://maps.app.goo.gl/7QN6CzCSsuVLA2vT9?g_st=ac",
@@ -445,7 +445,7 @@ const districts = [
                 classic Asian favorites with warm Ilonggo hospitality and local twists. `
             },
             {
-                image: "images/PhotoGallery/Mandurriao/bengs.png",
+                image: "images/PhotoGallery/Mandurriao/beng[man].jpg",
                 title: "Beng's Seafood Restaurant",
                 link: "https://www.facebook.com/share/1F5phrqzsR/",
                 locationLink:"https://maps.app.goo.gl/YmTYxCoP4a4XsuJP6?g_st=ac",
@@ -453,7 +453,7 @@ const districts = [
                 delicious local favorites.`
             },
             {
-                image: "images/PhotoGallery/Mandurriao/bite.png",
+                image: "images/PhotoGallery/Mandurriao/bite[man].jpg",
                 title: "Bite: Bakery & Kitchen",
                 link: "https://www.facebook.com/share/1FyvvfNh5w/",
                 locationLink:"https://maps.app.goo.gl/axcTZ57emDC6JUVE8?g_st=ac",
@@ -535,7 +535,7 @@ const districts = [
                 spiced native vinegar.`
             },
             {
-                image: "images/PhotoGallery/CityProper/mestizo.png",
+                image: "images/PhotoGallery/CityProper/mestizo[city].jpg",
                 title: "Mestizo",
                 link: "https://www.facebook.com/share/19tsH9oX1U/ ",
                 locationLink:"https://maps.app.goo.gl/LiaGDGV1ZzobegsH6?g_st=ac",
@@ -544,7 +544,7 @@ const districts = [
                  recipes and modern culinary influences.`
             },
             {
-                image: "images/PhotoGallery/CityProper/",
+                image: "images/PhotoGallery/CityProper/Giuseppe[city].jpg",
                 title: "Giuseppe Iloilo",
                 link: "https://www.facebook.com/share/18ahr7Dta3/ ",
                 locationLink:"https://maps.app.goo.gl/FA5u4NBhEXjkh2g46?g_st=ac ",
@@ -623,7 +623,7 @@ const districts = [
                 dinner, dessert, quick bites, and small plates, alongside coffee, cocktails, beer, and happy hour drinks.`
             },
             {
-                image: "images/PhotoGallery/Lapuz/Screenshot 2026-11-26 135153.png",
+                image: "images/PhotoGallery/Lapuz/FORUM[lapuz].jpeg",
                 title: "FORUM Rooftop Dining and Lounge",
                 link: "https://www.facebook.com/share/1GySMevkgy/",
                 locationLink:"https://maps.app.goo.gl/sc7fyATkLyroeLgW8?g_st=ac",
@@ -631,7 +631,7 @@ const districts = [
                 rooftop experience with a welcoming ambiance.`
             },
             {
-                image: "images/PhotoGallery/Lapuz/Screenshot 2026-11-26 135502.png",
+                image: "images/PhotoGallery/Lapuz/Ponsyon[lapuz].jpg",
                 title: "Ponsyon by breakthrough",
                 link: "https://www.facebook.com/share/1Jbe1SZxSx/",
                 locationLink:"https://maps.app.goo.gl/dHNEHu2L7q3Uo9N89?g_st=ac",
