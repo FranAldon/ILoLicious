@@ -14,7 +14,6 @@ const districts = [
                 description: `Alicia's Special Batchoy is a favorite local eatery in Iloilo known for its tasty noodle soup
                             and classic snacks like puto and empanadas. It has several branches across Iloilo City,
                             including a popular spot in La Paz, making it a great place to enjoy warm, comforting Ilonggo food.`,
-                category: "meals", 
             },
             {
                 image: "images/PhotoGallery/Lapaz/MadgeCafe[Lapaz].jpeg",
@@ -650,6 +649,7 @@ const ACTIVE_USER_STORAGE_KEY = "ilolicious_current_user";
 const REVIEW_STORAGE_KEY = "ilolicious_reviews";
 
 let currentUsername = null;
+let selectedReviewRating = 0;
 
 function readAccounts() {
     try {
@@ -686,10 +686,22 @@ function updateReviewFormState() {
     const hint = document.getElementById("reviewAuthHint");
     if (!textInput || !addButton || !hint) return;
 
-    addButton.disabled = !currentUsername || !textInput.value.trim();
+    addButton.disabled =
+        !currentUsername || !textInput.value.trim() || selectedReviewRating === 0;
     hint.textContent = currentUsername
         ? `Posting as ${currentUsername}.`
         : "Log in above to add a review.";
+}
+
+function resetReviewRating() {
+    selectedReviewRating = 0;
+    document.querySelectorAll('input[name="review-rating"]').forEach((input) => {
+        input.checked = false;
+    });
+    document.querySelectorAll("#reviewRating label").forEach((label) => {
+        label.classList.remove("is-filled");
+    });
+    updateReviewFormState();
 }
 
 function updateAccountView() {
@@ -881,12 +893,13 @@ function addReview(districtIndex, itemIndex, review) {
     saveReviews();
 }
 
-function updateReview(districtIndex, itemIndex, reviewId, newText) {
+function updateReview(districtIndex, itemIndex, reviewId, newText, newRating) {
     const key = reviewStorageKey(districtIndex, itemIndex);
     const list = getReviews(districtIndex, itemIndex);
     const review = list.find((r) => r.id === reviewId);
     if (!review || review.author !== currentUsername) return false;
     review.text = newText;
+    review.rating = normalizeReviewRating(newRating);
     review.updatedAt = new Date().toISOString();
     reviewsMap.set(key, list);
     saveReviews();
@@ -906,6 +919,20 @@ function deleteReview(districtIndex, itemIndex, reviewId) {
 
 function createReviewId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function normalizeReviewRating(rating) {
+    const value = Number(rating);
+    return value >= 1 && value <= 5 ? Math.round(value) : 0;
+}
+
+function renderReviewStars(rating) {
+    const value = normalizeReviewRating(rating);
+    return `<span class="review-stars" aria-label="${value} out of 5 stars">${Array.from(
+        { length: 5 },
+        (_, index) =>
+            `<span aria-hidden="true" class="${index < value ? "is-filled" : ""}">&#9733;</span>`
+    ).join("")}</span>`;
 }
 
 function formatReviewDate(isoString) {
@@ -966,12 +993,22 @@ function renderReviews() {
                     : "";
 
             if (isEditing) {
+                const editRating = normalizeReviewRating(review.rating);
                 return `
                 <div class="review-card review-card--editing">
                     <div class="review-meta">
                         <span class="review-author">${escapeHtml(review.author)}</span>
                         <span>${escapeHtml(dateStr)}${updatedStr}</span>
                     </div>
+                    <fieldset class="review-rating review-rating--edit">
+                        <legend>Rating</legend>
+                        <div class="review-rating-options">
+                            ${[1, 2, 3, 4, 5].map((value) => `
+                                <input type="radio" name="edit-rating-${review.id}" id="editRating-${review.id}-${value}" value="${value}"${editRating === value ? " checked" : ""}>
+                                <label for="editRating-${review.id}-${value}" title="${value} ${value === 1 ? "star" : "stars"}" aria-label="${value} ${value === 1 ? "star" : "stars"}" class="${value <= editRating ? "is-filled" : ""}">★</label>
+                            `).join("")}
+                        </div>
+                    </fieldset>
                     <textarea class="review-edit-text" rows="3">${escapeHtml(
                         review.text
                     )}</textarea>
@@ -988,6 +1025,7 @@ function renderReviews() {
                     <span class="review-author">${escapeHtml(review.author)}</span>
                     <span>${escapeHtml(dateStr)}${updatedStr}</span>
                 </div>
+                ${renderReviewStars(review.rating)}
                 <p class="review-text">${escapeHtml(review.text)}</p>
                 ${
                     canManage
@@ -1011,24 +1049,51 @@ function initReviews() {
 
     if (!lightbox || !textInput || !addBtn) return;
     textInput.addEventListener("input", updateReviewFormState);
+    document.querySelectorAll('input[name="review-rating"]').forEach((input) => {
+        input.addEventListener("change", () => {
+            selectedReviewRating = normalizeReviewRating(input.value);
+            document.querySelectorAll("#reviewRating label").forEach((label) => {
+                const labelInput = document.getElementById(label.htmlFor);
+                label.classList.toggle(
+                    "is-filled",
+                    labelInput && Number(labelInput.value) <= selectedReviewRating
+                );
+            });
+            updateReviewFormState();
+        });
+    });
     updateReviewFormState();
 
     addBtn.addEventListener("click", () => {
         if (currentLightboxDistrictIndex === null || !currentUsername) return;
         const text = textInput.value.trim();
-        if (!text) return;
+        if (!text || selectedReviewRating === 0) return;
 
         addReview(currentLightboxDistrictIndex, currentLightboxItemIndex, {
             id: createReviewId(),
             author: currentUsername,
             text,
+            rating: selectedReviewRating,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
         });
 
         textInput.value = "";
-        updateReviewFormState();
+        resetReviewRating();
         renderReviews();
+    });
+
+    lightbox.addEventListener("change", (e) => {
+        if (!e.target.matches('input[name^="edit-rating-"]')) return;
+        const fieldset = e.target.closest(".review-rating");
+        const rating = normalizeReviewRating(e.target.value);
+        fieldset.querySelectorAll("label").forEach((label) => {
+            const labelInput = document.getElementById(label.htmlFor);
+            label.classList.toggle(
+                "is-filled",
+                labelInput && Number(labelInput.value) <= rating
+            );
+        });
     });
 
     lightbox.addEventListener("click", (e) => {
@@ -1058,12 +1123,14 @@ function initReviews() {
         } else if (action === "save") {
             const card = btn.closest(".review-card");
             const textarea = card && card.querySelector(".review-edit-text");
-            if (textarea && textarea.value.trim()) {
+            const ratingInput = card && card.querySelector('input[name^="edit-rating-"]:checked');
+            if (textarea && textarea.value.trim() && ratingInput) {
                 updateReview(
                     currentLightboxDistrictIndex,
                     currentLightboxItemIndex,
                     reviewId,
-                    textarea.value.trim()
+                    textarea.value.trim(),
+                    ratingInput.value
                 );
             }
             editingReviewId = null;
@@ -1198,6 +1265,9 @@ function openLightbox(src, title, description, link, locationLink) {
     currentLightboxDistrictIndex = resolvedItem ? resolvedItem.districtIndex : null;
     currentLightboxItemIndex = resolvedItem ? resolvedItem.itemIndex : null;
     editingReviewId = null;
+    resetReviewRating();
+    const reviewText = document.getElementById("reviewText");
+    if (reviewText) reviewText.value = "";
     renderReviews();
 
     lightbox.classList.add("open");
@@ -1217,6 +1287,9 @@ function closeLightbox() {
     document.getElementById("lightboxLocationLink").href = "#";
     document.getElementById("lightboxLocationLink").style.display = "none";
     editingReviewId = null;
+    resetReviewRating();
+    const reviewText = document.getElementById("reviewText");
+    if (reviewText) reviewText.value = "";
     document.body.style.overflow = "";
 }
 
