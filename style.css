@@ -172,6 +172,92 @@ img {
     margin: 0 auto;
 }
 
+.account-section {
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px 0;
+}
+
+.account-box {
+    width: min(100%, 380px);
+    padding: 22px;
+    text-align: center;
+    background: var(--color-surface);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+    border-radius: var(--radius-md);
+    box-shadow: var(--color-shadow);
+}
+
+.account-box h2 {
+    margin-bottom: 14px;
+    color: var(--color-primary-dark);
+    font-size: 22px;
+}
+
+.account-box form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.account-box input {
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+}
+
+.account-box input:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
+    outline-offset: 2px;
+}
+
+.account-box form button,
+#logoutButton {
+    padding: 10px 16px;
+    color: var(--color-text-inverse);
+    font: inherit;
+    font-weight: 700;
+    background: var(--color-primary);
+    border: 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.account-box form button:hover,
+#logoutButton:hover {
+    background: var(--color-primary-dark);
+}
+
+.account-box p {
+    margin-top: 12px;
+}
+
+.account-link {
+    padding: 0;
+    color: var(--color-primary);
+    font: inherit;
+    font-weight: 700;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.account-message {
+    min-height: 1.5em;
+    font-size: 14px;
+}
+
+.account-message--error {
+    color: #a32121;
+}
+
+.account-message--success {
+    color: var(--color-primary-dark);
+}
+
 /* ==========================================================================
    NAVIGATION
    ========================================================================== */
@@ -898,6 +984,11 @@ footer .footer-copy {
     flex-direction: column;
     gap: 10px;
     width: 100%;
+}
+
+.review-auth-hint {
+    color: var(--color-text-muted);
+    font-size: 13px;
 }
 
 .review-fields {

@@ -645,7 +645,196 @@ const districts = [
 // ============================================================================
 // Reviews & Feedback (persisted in localStorage)
 // ============================================================================
+const ACCOUNTS_STORAGE_KEY = "accounts";
+const ACTIVE_USER_STORAGE_KEY = "ilolicious_current_user";
 const REVIEW_STORAGE_KEY = "ilolicious_reviews";
+
+let currentUsername = null;
+
+function readAccounts() {
+    try {
+        const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+        const accounts = raw ? JSON.parse(raw) : [];
+        if (
+            !Array.isArray(accounts) ||
+            accounts.some(
+                (account) =>
+                    !account ||
+                    typeof account.username !== "string" ||
+                    typeof account.password !== "string"
+            )
+        ) {
+            throw new Error("Saved account data has an unexpected format.");
+        }
+        return accounts;
+    } catch (error) {
+        console.warn("ILoLicious: failed to load accounts", error);
+        return null;
+    }
+}
+
+function showAccountMessage(text, type = "") {
+    const message = document.getElementById("accountMessage");
+    if (!message) return;
+    message.textContent = text;
+    message.className = `account-message${type ? ` account-message--${type}` : ""}`;
+}
+
+function updateReviewFormState() {
+    const textInput = document.getElementById("reviewText");
+    const addButton = document.getElementById("reviewAddBtn");
+    const hint = document.getElementById("reviewAuthHint");
+    if (!textInput || !addButton || !hint) return;
+
+    addButton.disabled = !currentUsername || !textInput.value.trim();
+    hint.textContent = currentUsername
+        ? `Posting as ${currentUsername}.`
+        : "Log in above to add a review.";
+}
+
+function updateAccountView() {
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const signedInView = document.getElementById("signedInView");
+    const formTitle = document.getElementById("formTitle");
+    const signedInMessage = document.getElementById("signedInMessage");
+    if (!loginForm || !registerForm || !signedInView || !formTitle || !signedInMessage) return;
+
+    const isSignedIn = Boolean(currentUsername);
+    const isRegistering = !registerForm.hidden;
+    loginForm.hidden = isSignedIn || isRegistering;
+    registerForm.hidden = isSignedIn || !isRegistering;
+    signedInView.hidden = !isSignedIn;
+    formTitle.textContent = isSignedIn
+        ? "Account"
+        : registerForm.hidden
+            ? "Login"
+            : "Create Account";
+    signedInMessage.textContent = isSignedIn
+        ? `Signed in as ${currentUsername}`
+        : "";
+    updateReviewFormState();
+}
+
+function showLogin() {
+    document.getElementById("loginForm").hidden = false;
+    document.getElementById("registerForm").hidden = true;
+    document.getElementById("formTitle").textContent = "Login";
+    showAccountMessage("");
+}
+
+function showRegister() {
+    document.getElementById("loginForm").hidden = true;
+    document.getElementById("registerForm").hidden = false;
+    document.getElementById("formTitle").textContent = "Create Account";
+    showAccountMessage("");
+}
+
+function initializeAccounts() {
+    const loginForm = document.getElementById("loginAccountForm");
+    const createAccountForm = document.getElementById("createAccountForm");
+    const logoutButton = document.getElementById("logoutButton");
+    if (!loginForm || !createAccountForm || !logoutButton) return;
+
+    const accounts = readAccounts();
+    let savedUsername = null;
+    try {
+        savedUsername = localStorage.getItem(ACTIVE_USER_STORAGE_KEY);
+    } catch (error) {
+        console.warn("ILoLicious: failed to load sign-in state", error);
+        showAccountMessage("Unable to access saved sign-in state in this browser.", "error");
+    }
+    if (accounts && accounts.some((account) => account.username === savedUsername)) {
+        currentUsername = savedUsername;
+    } else if (savedUsername) {
+        try {
+            localStorage.removeItem(ACTIVE_USER_STORAGE_KEY);
+        } catch (error) {
+            console.warn("ILoLicious: failed to clear invalid sign-in state", error);
+        }
+    }
+    updateAccountView();
+
+    createAccountForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const username = document.getElementById("registerUsername").value.trim();
+        const password = document.getElementById("registerPassword").value;
+        if (!username || !password) {
+            showAccountMessage("Please fill in all fields.", "error");
+            return;
+        }
+
+        const savedAccounts = readAccounts();
+        if (!savedAccounts) {
+            showAccountMessage("Unable to access saved accounts. Please try again.", "error");
+            return;
+        }
+        if (savedAccounts.some((account) => account.username === username)) {
+            showAccountMessage("Username already exists.", "error");
+            return;
+        }
+
+        savedAccounts.push({ username, password });
+        try {
+            localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(savedAccounts));
+        } catch (error) {
+            console.warn("ILoLicious: failed to save accounts", error);
+            showAccountMessage("Unable to save the account in this browser.", "error");
+            return;
+        }
+
+        createAccountForm.reset();
+        showLogin();
+        showAccountMessage("Account created successfully. Please log in.", "success");
+    });
+
+    loginForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const username = document.getElementById("loginUsername").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const savedAccounts = readAccounts();
+        if (!savedAccounts) {
+            showAccountMessage("Unable to access saved accounts. Please try again.", "error");
+            return;
+        }
+
+        const account = savedAccounts.find(
+            (savedAccount) =>
+                savedAccount.username === username && savedAccount.password === password
+        );
+        if (!account) {
+            showAccountMessage("Invalid username or password.", "error");
+            return;
+        }
+
+        try {
+            localStorage.setItem(ACTIVE_USER_STORAGE_KEY, account.username);
+        } catch (error) {
+            console.warn("ILoLicious: failed to save sign-in state", error);
+            showAccountMessage("Unable to keep you signed in in this browser.", "error");
+            return;
+        }
+
+        currentUsername = account.username;
+        loginForm.reset();
+        updateAccountView();
+        showAccountMessage("Login successful.", "success");
+    });
+
+    logoutButton.addEventListener("click", () => {
+        try {
+            localStorage.removeItem(ACTIVE_USER_STORAGE_KEY);
+        } catch (error) {
+            console.warn("ILoLicious: failed to clear sign-in state", error);
+            showAccountMessage("Unable to log out in this browser.", "error");
+            return;
+        }
+
+        currentUsername = null;
+        updateAccountView();
+        showAccountMessage("You have logged out.", "success");
+    });
+}
 
 let currentLightboxDistrictIndex = null;
 let currentLightboxItemIndex = null;
@@ -696,7 +885,7 @@ function updateReview(districtIndex, itemIndex, reviewId, newText) {
     const key = reviewStorageKey(districtIndex, itemIndex);
     const list = getReviews(districtIndex, itemIndex);
     const review = list.find((r) => r.id === reviewId);
-    if (!review) return false;
+    if (!review || review.author !== currentUsername) return false;
     review.text = newText;
     review.updatedAt = new Date().toISOString();
     reviewsMap.set(key, list);
@@ -707,8 +896,9 @@ function updateReview(districtIndex, itemIndex, reviewId, newText) {
 function deleteReview(districtIndex, itemIndex, reviewId) {
     const key = reviewStorageKey(districtIndex, itemIndex);
     const list = getReviews(districtIndex, itemIndex);
+    const review = list.find((r) => r.id === reviewId);
+    if (!review || review.author !== currentUsername) return false;
     const filtered = list.filter((r) => r.id !== reviewId);
-    if (filtered.length === list.length) return false;
     reviewsMap.set(key, filtered);
     saveReviews();
     return true;
@@ -767,7 +957,8 @@ function renderReviews() {
 
     listEl.innerHTML = reviews
         .map((review) => {
-            const isEditing = editingReviewId === review.id;
+            const canManage = currentUsername === review.author;
+            const isEditing = canManage && editingReviewId === review.id;
             const dateStr = formatReviewDate(review.createdAt);
             const updatedStr =
                 review.updatedAt && review.updatedAt !== review.createdAt
@@ -798,10 +989,14 @@ function renderReviews() {
                     <span>${escapeHtml(dateStr)}${updatedStr}</span>
                 </div>
                 <p class="review-text">${escapeHtml(review.text)}</p>
-                <div class="review-actions">
+                ${
+                    canManage
+                        ? `<div class="review-actions">
                     <button type="button" data-review-id="${review.id}" data-review-action="edit" class="review-edit-btn">Edit</button>
                     <button type="button" data-review-id="${review.id}" data-review-action="delete" class="review-delete-btn">Delete</button>
-                </div>
+                </div>`
+                        : ""
+                }
             </div>`;
         })
         .join("");
@@ -811,37 +1006,28 @@ function initReviews() {
     loadReviews();
 
     const lightbox = document.getElementById("lightbox");
-    const authorInput = document.getElementById("reviewAuthor");
     const textInput = document.getElementById("reviewText");
     const addBtn = document.getElementById("reviewAddBtn");
 
-    if (!lightbox || !authorInput || !textInput || !addBtn) return;
-
-    function updateAddButtonState() {
-        addBtn.disabled = !(authorInput.value.trim() && textInput.value.trim());
-    }
-
-    authorInput.addEventListener("input", updateAddButtonState);
-    textInput.addEventListener("input", updateAddButtonState);
-    updateAddButtonState();
+    if (!lightbox || !textInput || !addBtn) return;
+    textInput.addEventListener("input", updateReviewFormState);
+    updateReviewFormState();
 
     addBtn.addEventListener("click", () => {
-        if (currentLightboxDistrictIndex === null) return;
-        const author = authorInput.value.trim();
+        if (currentLightboxDistrictIndex === null || !currentUsername) return;
         const text = textInput.value.trim();
-        if (!author || !text) return;
+        if (!text) return;
 
         addReview(currentLightboxDistrictIndex, currentLightboxItemIndex, {
             id: createReviewId(),
-            author,
+            author: currentUsername,
             text,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
         });
 
-        authorInput.value = "";
         textInput.value = "";
-        updateAddButtonState();
+        updateReviewFormState();
         renderReviews();
     });
 
@@ -851,6 +1037,15 @@ function initReviews() {
 
         const action = btn.dataset.reviewAction;
         const reviewId = btn.dataset.reviewId;
+        const review = getReviews(
+            currentLightboxDistrictIndex,
+            currentLightboxItemIndex
+        ).find((item) => item.id === reviewId);
+        if (!review || review.author !== currentUsername) {
+            if (editingReviewId === reviewId) editingReviewId = null;
+            renderReviews();
+            return;
+        }
 
         if (action === "edit") {
             editingReviewId = reviewId;
@@ -1358,6 +1553,7 @@ function showDistrict(index) {
 }
 
 // Initialize reviews (localStorage + lightbox review UI)
+initializeAccounts();
 initReviews();
 
 // Initialize
