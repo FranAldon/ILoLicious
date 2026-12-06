@@ -1572,7 +1572,9 @@ function showDistrict(index) {
     const mapEmbedSrc = `https://www.google.com/maps?q=${encodeURIComponent(
         district.name + ", Iloilo City, Philippines"
     )}&output=embed`;
-    const mapLinkSrc = district.mapUrl || mapEmbedSrc;
+    const mapLinkSrc = district.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+        district.name + ", Iloilo City, Philippines"
+    )}`;
 
     contentEl.innerHTML = `
         <section class="details">
@@ -1601,7 +1603,7 @@ function showDistrict(index) {
                 </iframe>
             </div>
 
-            <a href="${mapLinkSrc}" target="_blank" rel="noopener noreferrer" class="map-button">
+            <a href="${escapeHtml(mapLinkSrc)}" target="_blank" rel="noopener noreferrer" class="map-button">
                 View larger map &#8594;
             </a>
 
