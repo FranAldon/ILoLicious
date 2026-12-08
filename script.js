@@ -1,4 +1,3 @@
-// Set a gallery item's optional locationLink to customize its "View location" destination.
 const districts = [
     {
         name: "La Paz",
@@ -1236,13 +1235,12 @@ window.addEventListener("keydown", (e) => {
 // ============================================================================
 // Lightbox
 // ============================================================================
-function openLightbox(src, title, description, link, locationLink) {
+function openLightbox(src, title, description, link) {
     const lightbox = document.getElementById("lightbox");
     const img = document.getElementById("lightboxImg");
     const cap = document.getElementById("lightboxCaption");
     const desc = document.getElementById("lightboxDescription");
     const lnk = document.getElementById("lightboxLink");
-    const locLnk = document.getElementById("lightboxLocationLink");
     img.src = src;
     img.alt = title || "";
     cap.textContent = title || "";
@@ -1254,16 +1252,20 @@ function openLightbox(src, title, description, link, locationLink) {
     } else {
         lnk.style.display = "none";
     }
-    if (locationLink) {
-        locLnk.href = locationLink;
-        locLnk.style.display = "inline-block";
-    } else {
-        locLnk.style.display = "none";
-    }
 
     const resolvedItem = findGalleryItemIndex(title, description);
     currentLightboxDistrictIndex = resolvedItem ? resolvedItem.districtIndex : null;
     currentLightboxItemIndex = resolvedItem ? resolvedItem.itemIndex : null;
+    const mapDistrict = resolvedItem
+        ? districts[resolvedItem.districtIndex].name
+        : "";
+    const mapFrame = document.getElementById("lightboxMapFrame");
+    const map = document.getElementById("lightboxMap");
+    mapFrame.src = `https://www.google.com/maps?q=${encodeURIComponent(
+        [title, mapDistrict, "Iloilo City", "Philippines"].filter(Boolean).join(", ")
+    )}&output=embed`;
+    mapFrame.title = `Map of ${title || "restaurant"}`;
+    map.hidden = false;
     editingReviewId = null;
     resetReviewRating();
     const reviewText = document.getElementById("reviewText");
@@ -1284,8 +1286,8 @@ function closeLightbox() {
     document.getElementById("lightboxDescription").textContent = "";
     document.getElementById("lightboxLink").href = "#";
     document.getElementById("lightboxLink").style.display = "none";
-    document.getElementById("lightboxLocationLink").href = "#";
-    document.getElementById("lightboxLocationLink").style.display = "none";
+    document.getElementById("lightboxMapFrame").src = "";
+    document.getElementById("lightboxMap").hidden = true;
     editingReviewId = null;
     resetReviewRating();
     const reviewText = document.getElementById("reviewText");
@@ -1322,16 +1324,7 @@ document.addEventListener("click", (e) => {
         const link =
             galleryItem?.dataset.link ||
             `https://www.google.com/search?q=${encodeURIComponent(title)}`;
-        const locationLink =
-            galleryItem?.dataset.locationLink ||
-            `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(title)}`;
-        openLightbox(
-            galleryImg.src,
-            title,
-            description,
-            link,
-            locationLink
-        );
+        openLightbox(galleryImg.src, title, description, link);
     }
 });
 
@@ -1543,9 +1536,8 @@ function showDistrict(index) {
         galleryHTML += `
             <div class="gallery-item" role="button" tabindex="0"
                 data-link="${escapeHtml(item.link || `https://www.google.com/search?q=${encodeURIComponent(district.name + " " + item.title)}`)}"
-                data-location-link="${escapeHtml(item.locationLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.title + ", " + district.name + ", Iloilo City, Philippines")}`)}"
-                onclick="openLightbox(this.querySelector('.gallery-img').src, this.querySelector('.gallery-title').textContent, this.querySelector('.gallery-desc').textContent, this.dataset.link, this.dataset.locationLink)"
-                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this.querySelector('.gallery-img').src, this.querySelector('.gallery-title').textContent, this.querySelector('.gallery-desc').textContent, this.dataset.link, this.dataset.locationLink)}">
+                onclick="openLightbox(this.querySelector('.gallery-img').src, this.querySelector('.gallery-title').textContent, this.querySelector('.gallery-desc').textContent, this.dataset.link)"
+                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this.querySelector('.gallery-img').src, this.querySelector('.gallery-title').textContent, this.querySelector('.gallery-desc').textContent, this.dataset.link)}">
                 <img src="${escapeHtml(item.image)}" alt="${escapeHtml(
             `${district.name} gallery image ${i + 1}`
         )}" class="gallery-img" loading="eager" decoding="async"
